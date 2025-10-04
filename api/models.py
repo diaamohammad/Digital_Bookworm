@@ -21,6 +21,7 @@ class Tag(models.Model):
 
 
 class Book(models.Model):
+
     title = models.CharField(max_length=100)
     author = models.ForeignKey(Author, on_delete=models.CASCADE, related_name='books')
     description = models.TextField() 
@@ -29,8 +30,7 @@ class Book(models.Model):
    
     cover_image = models.ImageField(upload_to="books/covers/", null=True, blank=True)
    
-    book_file = models.FileField(upload_to="books/files/", null=True, blank=True)
-
+    
     def __str__(self):
         return self.title
     
@@ -77,6 +77,7 @@ class ReadingStatus(models.Model):
 
     def __str__(self):
         return f'{self.user.username} - {self.book.title} ({self.get_status_display()})'
+    
 
 class Review(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -87,7 +88,7 @@ class Review(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
     
-    created_at = models.DateTimeField(auto_now_add=True)
+
 
     class Meta:
        
@@ -96,6 +97,6 @@ class Review(models.Model):
         ]
 
     def __str__(self):
-        return f'Review by {self.user.username} for {self.book.title}'
+        return f'Review by {self.user.username} for {self.book.id}'
     
 

@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from .models import Book,Author,Answer,Question,Tag,UserResponse,ReadingStatus,Review
 from django.db.models import Avg
+from django.contrib.auth.models import User
+
 
 class BookListSerializer(serializers.ModelSerializer):
    
@@ -31,9 +33,9 @@ class BookDetailSerializer(serializers.ModelSerializer):
             'title', 
             'author', 
             'description',
-            'cover_image',
+            
             'publication_date',
-            'book_file',
+            
             'average_rating', 
             'reviews'        
         ]
@@ -61,7 +63,7 @@ class QuestionsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Question
         fields = ['id','text','answers']
-        
+
 
 class UserResponseSerializer(serializers.ModelSerializer):
 
@@ -85,3 +87,30 @@ class ReadingStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = ReadingStatus
         fields = ['status','book']
+
+
+
+class UserSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+
+        model = User
+        fields = ['username','password','password','email']
+
+        extra_kwargs = {
+            'password': {'write_only': True}
+        }
+
+
+
+        def create(self,validated_data):
+
+            password = validated_data.pop('password',None)
+            instanse = self.Meta.model(**validated_data)
+
+            if password is not None:
+                instanse.set_password(password)
+
+            instanse.save()
+            return instanse
+        

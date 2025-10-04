@@ -1,16 +1,35 @@
 from django.shortcuts import render
 from rest_framework import generics,viewsets,permissions,status
-from .serializers import BookListSerializer,AuthorSerializer,ReviewSerializer,BookDetailSerializer,ReadingStatusSerializer,QuestionsSerializer,UserResponseSerializer
+from .serializers import BookListSerializer,AuthorSerializer,ReviewSerializer,BookDetailSerializer,ReadingStatusSerializer,QuestionsSerializer,UserResponseSerializer,UserSerializer
 from .models import Book,Author,Tag,Answer,Question,Review,ReadingStatus,UserResponse
 from rest_framework.decorators import action
 from django.db.models import Avg
 from rest_framework.response import Response
 from collections import Counter
 
+
+class SignView(generics.CreateAPIView):
+
+    serializer_class = UserSerializer
+
+
+
 class BookView(viewsets.ModelViewSet):
 
     queryset = Book.objects.all()
     serializer_class = BookListSerializer
+
+    def get_permissions(self):
+       
+       if self.action in ['list','retrieve']:
+           permission_classes = [permissions.AllowAny]
+
+       elif self.action in ['create','update','destroy','partial_update']:
+           permission_classes = [permissions.IsAdminUser]
+
+       else:
+        permission_classes = [permissions.IsAdminUser]
+       return [permission() for permission in permission_classes]
 
 
     def get_queryset(self):
@@ -36,23 +55,24 @@ class Authorview(viewsets.ModelViewSet):
     def get_permissions(self):
         
         if self.action in ['list','retrieve']:
-            permission_classes = permissions.IsAuthenticated
+            permission_classes = [permissions.AllowAny]
 
         elif self.action in ['create','update','destroy','partial_update']:
-            permission_classes = permissions.IsAdminUser
+            permission_classes = [permissions.IsAdminUser]
+
+        else:
+            permission_classes=[permissions.IsAdminUser]
 
         return [permission() for permission in permission_classes]
     
-
-
-
+    
 
 
 class MylibrayView(generics.ListCreateAPIView):
 
     
     serializer_class = ReadingStatusSerializer
-    #permission_classes = permissions.IsAuthenticated
+    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         return ReadingStatus.objects.filter(user = self.request.user)
@@ -70,7 +90,7 @@ class Reviewbook(generics.CreateAPIView):
 
   
     serializer_class =ReviewSerializer
-    #permission_classes = permissions.IsAuthenticated
+    permission_classes = [permissions.IsAuthenticated]
 
 
 
